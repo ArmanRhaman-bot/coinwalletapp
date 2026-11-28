@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>iCoinGate Wallet</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="user-info">
+                <img id="user-avatar" src="https://iili.io/FBDlAOv.md.jpg" alt="User">
+                <div>
+                    <h2 id="user-name">Loading...</h2>
+                    <p id="user-username">@username</p>
+                </div>
+            </div>
+            <div class="balance-card">
+                <span>Total Balance</span>
+                <h1 id="total-balance">$0.00</h1>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab active" onclick="showTab('wallet')">💳 Wallet</button>
+            <button class="tab" onclick="showTab('history')">📜 History</button>
+            <button class="tab" onclick="showTab('settings')">⚙️ Settings</button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            
+            <!-- WALLET TAB -->
+            <div id="tab-wallet" class="tab-content active">
+                <div class="action-buttons">
+                    <button class="btn btn-green" onclick="openCommand('/deposit')">
+                        <span>⬇️</span> Deposit
+                    </button>
+                    <button class="btn btn-green" onclick="openCommand('/withdraw')">
+                        <span>⬆️</span> Withdraw
+                    </button>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-green" onclick="openCommand('/swap')">
+                        <span>🔄</span> Swap
+                    </button>
+                    <button class="btn btn-green" onclick="openCommand('/newmarket')">
+                        <span>📈</span> Market
+                    </button>
+                </div>
+
+                <h3>Your Assets</h3>
+                <div id="coin-list" class="coin-list">
+                    <!-- Coins will load here from API -->
+                    <div class="loading">Loading assets...</div>
+                </div>
+            </div>
+
+            <!-- HISTORY TAB -->
+            <div id="tab-history" class="tab-content">
+                <h3>Recent Transactions</h3>
+                <div id="history-list" class="history-list">
+                    <!-- History will load here -->
+                    <p>No history found.</p>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="tab-settings" class="tab-content">
+                <div class="settings-menu">
+                    <button class="btn btn-dark" onclick="openCommand('/setting')">
+                        <span>⚙️</span> Bot Settings
+                    </button>
+                    <button class="btn btn-dark" onclick="openCommand('/api_credentials')">
+                        <span>👨‍💻</span> Developer API
+                    </button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Custom Alert Popup -->
+    <div id="custom-alert" class="modal">
+        <div class="modal-content">
+            <p id="alert-text">Message</p>
+            <button onclick="closeAlert()">OK</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
