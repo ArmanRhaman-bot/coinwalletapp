@@ -95,3 +95,37 @@ function closeAlert() {
 document.addEventListener("DOMContentLoaded", () => {
     loadWallet();
 });
+
+async function loadWallet() {
+    try {
+        // API request pathano hocche
+        let url = `${API_BASE}?command=/get_webapp_wallet&public_user_token=${PUBLIC_TOKEN}&user_id=${USER_ID}`;
+        console.log("Fetching from URL:", url);
+
+        let response = await fetch(url);
+        let data = await response.json();
+        
+        console.log("API Response:", data); // <--- Eta console e dekho ki ashe
+
+        if (data.success) {
+            document.getElementById("total-balance").innerText = `$${data.total_usd}`;
+            
+            const coinList = document.getElementById("coin-list");
+            coinList.innerHTML = "";
+            
+            if(data.coins.length === 0){
+                 coinList.innerHTML = "<div class='loading'>No assets found.</div>";
+                 return;
+            }
+
+            data.coins.forEach(coin => {
+                // ... baki code same thakbe
+            });
+        } else {
+            document.getElementById("coin-list").innerHTML = "<div class='loading'>API Error: " + (data.error || "Unknown") + "</div>";
+        }
+    } catch (error) {
+        console.error("Fetch Error:", error);
+        document.getElementById("coin-list").innerHTML = "<div class='loading'>Network Error. Check Console.</div>";
+    }
+}
