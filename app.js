@@ -12,12 +12,13 @@ if (tgUser) {
 }
 
 // ==========================================
-// 2. API CONFIGURATION
+// 2. API CONFIGURATION (Tomar Main Bot er Data)
 // ==========================================
-// Ekhane tomar Bots.Business er bot ID ar token bosabe
 const API_BASE = "https://api.bots.business/v1/bots/2020424/new-webhook";
 const PUBLIC_TOKEN = "a523440748e5ea77a3a0180a37b34cec";
-const USER_ID = tgUser ? tgUser.id : "13101474"; // Fallback for testing
+
+// Dynamic User ID (Web App jini khulbe tar ID). Fallback hishebe tomar ID deya ache.
+const USER_ID = tgUser ? tgUser.id : "13101474"; 
 
 // ==========================================
 // 3. TAB SWITCHING
@@ -35,11 +36,18 @@ function showTab(tabId) {
 // ==========================================
 async function loadWallet() {
     try {
-        // API call to Bots.Business (Amar deya /get_webapp_wallet command)
-        let response = await fetch(`${API_BASE}?command=/get_webapp_wallet&public_user_token=${PUBLIC_TOKEN}&user_id=${USER_ID}`);
+        // API URL toiri kora holo
+        let url = `${API_BASE}?command=/get_webapp_wallet&public_user_token=${PUBLIC_TOKEN}&user_id=${USER_ID}`;
+        
+        console.log("Fetching from URL:", url);
+
+        let response = await fetch(url);
         let data = await response.json();
         
-        if (data.success) {
+        console.log("API Response:", data); // F12 Console e eita check korbe
+
+        // Jodi response thik thake
+        if (data && data.success) {
             // Update Total Balance
             document.getElementById("total-balance").innerText = `$${data.total_usd}`;
             
@@ -47,6 +55,11 @@ async function loadWallet() {
             const coinList = document.getElementById("coin-list");
             coinList.innerHTML = "";
             
+            if(!data.coins || data.coins.length === 0){
+                 coinList.innerHTML = "<div class='loading'>No assets found in your wallet.</div>";
+                 return;
+            }
+
             data.coins.forEach(coin => {
                 coinList.innerHTML += `
                     <div class="coin-item">
@@ -61,14 +74,19 @@ async function loadWallet() {
                     </div>
                 `;
             });
+        } else {
+            // Jodi backend theke success: false ashe ba error ashe
+            let errorMsg = data && data.error ? data.error : "Unknown Error from API";
+            document.getElementById("coin-list").innerHTML = `<div class='loading' style='color: #ff6b6b;'>API Error: ${errorMsg}</div>`;
         }
     } catch (error) {
-        console.error("Error loading wallet:", error);
+        console.error("Fetch Error:", error);
+        document.getElementById("coin-list").innerHTML = "<div class='loading' style='color: #ff6b6b;'>Network Error. (Check Console)</div>";
     }
 }
 
 // ==========================================
-// 5. OPEN BOT COMMANDS (From Web App)
+// 5. OPEN BOT COMMANDS
 // ==========================================
 function openCommand(command) {
     // Ei function ta Web App theke bot ke command pathay
@@ -76,7 +94,7 @@ function openCommand(command) {
         action: "open_command",
         command: command
     }));
-    tg.close(); // Optional: Close webapp to show bot message
+    tg.close(); // Web App bondho kore bot er message dekhabe
 }
 
 // ==========================================
@@ -91,41 +109,9 @@ function closeAlert() {
     document.getElementById("custom-alert").style.display = "none";
 }
 
-// Init
+// ==========================================
+// 7. INITIALIZE ON LOAD
+// ==========================================
 document.addEventListener("DOMContentLoaded", () => {
     loadWallet();
 });
-
-async function loadWallet() {
-    try {
-        // API request pathano hocche
-        let url = `${API_BASE}?command=/get_webapp_wallet&public_user_token=${PUBLIC_TOKEN}&user_id=${USER_ID}`;
-        console.log("Fetching from URL:", url);
-
-        let response = await fetch(url);
-        let data = await response.json();
-        
-        console.log("API Response:", data); // <--- Eta console e dekho ki ashe
-
-        if (data.success) {
-            document.getElementById("total-balance").innerText = `$${data.total_usd}`;
-            
-            const coinList = document.getElementById("coin-list");
-            coinList.innerHTML = "";
-            
-            if(data.coins.length === 0){
-                 coinList.innerHTML = "<div class='loading'>No assets found.</div>";
-                 return;
-            }
-
-            data.coins.forEach(coin => {
-                // ... baki code same thakbe
-            });
-        } else {
-            document.getElementById("coin-list").innerHTML = "<div class='loading'>API Error: " + (data.error || "Unknown") + "</div>";
-        }
-    } catch (error) {
-        console.error("Fetch Error:", error);
-        document.getElementById("coin-list").innerHTML = "<div class='loading'>Network Error. Check Console.</div>";
-    }
-}
